@@ -3,6 +3,7 @@ using System.Text.Json.Nodes;
 using Microsoft.Win32;
 using PineShell.Infrastructure.Clients;
 using PineShell.Infrastructure.Hosting;
+using PineShell.Infrastructure.Logs;
 using PineShell.Infrastructure.Updates;
 using PineShell.Viewer;
 
@@ -175,6 +176,14 @@ public sealed class TrayTests(ServerFixture fixture) : IClassFixture<ServerFixtu
 
         resources.GetString($"Error_{code}").Should().Contain("{0}");
     }
+
+    [Fact]
+    public void SessionList_Title_EndsWithVersion() => RunInSta(() =>
+    {
+        using var form = new MainForm(new SqliteLogReader(fixture.Data.DatabasePath));
+
+        form.Text.Should().Be($"PineShell セッション一覧 ver.{typeof(MainForm).Assembly.GetName().Version!.ToString(3)}");
+    });
 
     [Fact]
     public void Images_ForEachState_Differ()

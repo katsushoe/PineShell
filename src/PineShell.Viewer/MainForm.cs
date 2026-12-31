@@ -1,4 +1,5 @@
-﻿using PineShell.Core.Logging;
+﻿using System.Reflection;
+using PineShell.Core.Logging;
 using PineShell.Infrastructure.Logs;
 
 namespace PineShell.Viewer;
@@ -14,6 +15,10 @@ public sealed partial class MainForm : Form
     {
         _reader = reader;
         InitializeComponent();
+
+        // 公開した版と同じ表記にするため、4桁のアセンブリの版は使いません。
+        var version = typeof(MainForm).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion;
+        Text = $"{Text} ver.{version}";
     }
 
     private static string ToStateText(string state) => state switch

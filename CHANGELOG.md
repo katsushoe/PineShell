@@ -2,7 +2,7 @@
 
 [日本語](CHANGELOG.ja.md)
 
-## Unreleased
+## 0.2.0 (unreleased)
 
 - Added: the menu of the tray icon can add PineShell to Claude Code and Codex, update the entry and remove it.
 - Changed: the title of the session list shows the version of PineShell.

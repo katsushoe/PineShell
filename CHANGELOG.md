@@ -2,7 +2,9 @@
 
 [日本語](CHANGELOG.ja.md)
 
-## Unreleased
+## 0.1.0 (2027-01-01)
+
+First release under the name PineShell.
 
 - Changed: the product is now called `PineShell` instead of `ShellGate`. The programs, the `pineshell` command, the environment variables, the data folder and the MCP server name change as well. `ShellGate` does not update to `PineShell` automatically. Follow the [migration steps](README.md#moving-from-shellgate).
 - Fixed: the server could stop responding for several seconds while a spare worker was starting.

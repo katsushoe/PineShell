@@ -50,12 +50,19 @@ public sealed class ReleaseSource(DataDirectory data, Version current, HttpMessa
         response.EnsureSuccessStatusCode();
         var release = await response.Content.ReadFromJsonAsync<Release>(JsonDefaults.Compact).ConfigureAwait(false);
         if (release is null || release.Draft || release.Prerelease
-            || !Version.TryParse(release.TagName?.TrimStart('v'), out var version) || version <= current)
+            || !Version.TryParse(release.TagName?.TrimStart('v'), out var published))
         {
             return null;
         }
 
-        var name = $"PineShell-{version}-win-x64.msi";
+        // 実行ファイルの版は常に4桁のため、3桁で公開した版も4桁にそろえて比べます。
+        var version = new Version(published.Major, published.Minor, Math.Max(published.Build, 0), Math.Max(published.Revision, 0));
+        if (version <= current)
+        {
+            return null;
+        }
+
+        var name = $"PineShell-{published}-win-x64.msi";
         var address = $"https://github.com/{Repository}/releases/download/{release.TagName}/{name}";
         var asset = release.Assets?.FirstOrDefault(candidate => candidate.Name == name && candidate.BrowserDownloadUrl == address)
             ?? throw new InvalidDataException($"The release {release.TagName} has no installer.");
@@ -79,9 +86,9 @@ public sealed class ReleaseSource(DataDirectory data, Version current, HttpMessa
             return path;
         }
 
-        // 修復には元のMSIが必要なため、今の版のものは残します。
-        var keep = $"PineShell-{current}-win-x64.msi";
-        foreach (var old in folder.EnumerateFiles("PineShell-*").Where(file => file.Name != keep))
+        // 修復には元のMSIが必要なため、今の版のものは残します。3桁で公開した版は、ファイル名も3桁です。
+        string[] keep = [$"PineShell-{current}-win-x64.msi", $"PineShell-{current.ToString(3)}-win-x64.msi"];
+        foreach (var old in folder.EnumerateFiles("PineShell-*").Where(file => !keep.Contains(file.Name)))
         {
             old.Delete();
         }

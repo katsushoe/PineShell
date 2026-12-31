@@ -105,6 +105,25 @@ public sealed class UpdateTests : IClassFixture<ServerFixture>, IDisposable
         Directory.GetFiles(_data.UpdateDirectory).Select(Path.GetFileName).Should().BeEquivalentTo(old[0], Name);
     }
 
+    [Fact]
+    public async Task Download_WhenPublishedWithThreeNumbers_UsesFourAndKeepsCurrentInstaller()
+    {
+        const string name = "PineShell-1.2.4-win-x64.msi";
+        const string installed = "PineShell-1.2.3-win-x64.msi";
+        _gitHub.Release["tag_name"] = "v1.2.4";
+        _gitHub.Asset["name"] = name;
+        _gitHub.Asset["browser_download_url"] = $"https://github.com/katsushoe/PineShell/releases/download/v1.2.4/{name}";
+        Directory.CreateDirectory(_data.UpdateDirectory);
+        await File.WriteAllTextAsync(Path.Combine(_data.UpdateDirectory, installed), "old");
+
+        var source = Source();
+        var package = (await source.FindAsync())!;
+        await source.DownloadAsync(package);
+
+        package.Version.Should().Be(new Version(1, 2, 4, 0));
+        Directory.GetFiles(_data.UpdateDirectory).Select(Path.GetFileName).Should().BeEquivalentTo(installed, name);
+    }
+
     [Theory]
     [InlineData("tampered!")]
     [InlineData("too long installer")]

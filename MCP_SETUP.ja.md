@@ -29,7 +29,9 @@ pineshell start
 
 ## Register Clients
 
-使うAIクライアントの分だけ実行します。
+トレイアイコンを右クリックし、「AIに登録（MCPサーバ）」から使うAIを選びます。登録の通知が出たら、AIクライアントを再起動します。
+
+コマンドでも登録できます。使うAIクライアントの分だけ実行します。
 
 ```powershell
 pineshell configure claude

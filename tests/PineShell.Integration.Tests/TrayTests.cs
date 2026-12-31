@@ -1,6 +1,7 @@
 ﻿using System.Runtime.ExceptionServices;
 using System.Text.Json.Nodes;
 using Microsoft.Win32;
+using PineShell.Infrastructure.Clients;
 using PineShell.Infrastructure.Hosting;
 using PineShell.Infrastructure.Updates;
 using PineShell.Viewer;
@@ -9,9 +10,14 @@ namespace PineShell.Integration.Tests;
 
 public sealed class TrayTests(ServerFixture fixture) : IClassFixture<ServerFixture>, IDisposable
 {
+    private readonly DirectoryInfo _profile = Directory.CreateTempSubdirectory("pineshell-tray-profile-");
     private readonly string _runKey = $@"Software\PineShell.Tests.{Guid.NewGuid():N}";
 
-    public void Dispose() => Registry.CurrentUser.DeleteSubKeyTree(_runKey, throwOnMissingSubKey: false);
+    public void Dispose()
+    {
+        Registry.CurrentUser.DeleteSubKeyTree(_runKey, throwOnMissingSubKey: false);
+        _profile.Delete(true);
+    }
 
     [Theory]
     [InlineData(null, ServerStateKind.Stopped, 0)]
@@ -102,6 +108,74 @@ public sealed class TrayTests(ServerFixture fixture) : IClassFixture<ServerFixtu
         }
     });
 
+    [Theory]
+    [InlineData("claudeItem", "claude")]
+    [InlineData("codexItem", "codex")]
+    public void ClientMenu_ConfigureAndUnconfigure_ChangeSettings(string name, string client) => RunInSta(() =>
+    {
+        _profile.CreateSubdirectory($".{client}");
+        using var icon = CreateIcon(fixture.Data);
+        var item = ClientItem(icon, name);
+        var asked = 0;
+        var answer = ClientAction.None;
+        icon.AskClientAction = _ =>
+        {
+            asked++;
+            return answer;
+        };
+
+        Click(item);
+        Clients().IsConfigured(client).Should().BeTrue();
+        asked.Should().Be(0);
+
+        Click(item);
+        Clients().IsConfigured(client).Should().BeTrue();
+        asked.Should().Be(1);
+
+        answer = ClientAction.Unconfigure;
+        Click(item);
+        Clients().IsConfigured(client).Should().BeFalse();
+        asked.Should().Be(2);
+    });
+
+    [Fact]
+    public void ClientMenu_WhenClientIsNotInstalled_CreatesNothing() => RunInSta(() =>
+    {
+        using var icon = CreateIcon(fixture.Data);
+
+        Click(ClientItem(icon, "claudeItem"));
+
+        _profile.GetFileSystemInfos().Should().BeEmpty();
+    });
+
+    [Fact]
+    public void ClientMenu_WhenOpened_ChecksOnlyConfiguredClients() => RunInSta(() =>
+    {
+        _profile.CreateSubdirectory(".claude");
+        _profile.CreateSubdirectory(".codex");
+        File.WriteAllText(Path.Combine(_profile.FullName, ".codex", "config.toml"), "[");
+        Clients().Configure("claude", 45490, "token");
+        using var icon = CreateIcon(fixture.Data);
+
+        icon.Menu.Show(Point.Empty);
+        icon.Menu.Close();
+
+        ((ToolStripMenuItem)ClientItem(icon, "claudeItem")).Checked.Should().BeTrue();
+        ((ToolStripMenuItem)ClientItem(icon, "codexItem")).Checked.Should().BeFalse();
+    });
+
+    [Theory]
+    [InlineData("client_not_found")]
+    [InlineData("invalid_client_config")]
+    [InlineData("unsupported_client_config")]
+    [InlineData("client_config_busy")]
+    public void ClientErrors_HaveMessages(string code)
+    {
+        var resources = new System.Resources.ResourceManager("PineShell.Viewer.Strings", typeof(TrayIcon).Assembly);
+
+        resources.GetString($"Error_{code}").Should().Contain("{0}");
+    }
+
     [Fact]
     public void Images_ForEachState_Differ()
     {
@@ -138,12 +212,23 @@ public sealed class TrayTests(ServerFixture fixture) : IClassFixture<ServerFixtu
         empty.ValueCount.Should().Be(0);
     }
 
+    private ClientRegistration Clients() => new(new ClientRegistrationTests.FakeEnvironment(), _profile.FullName);
+
     private TrayIcon CreateIcon(DataDirectory data)
     {
         var control = new ServerControl(data, Path.Combine(data.Root, "missing"));
         var updater = new AutoUpdater(
             data, control, new ReleaseSource(data, new Version(1, 0, 0, 0)), new UpdateInstaller(data, data.Root, _runKey), TimeProvider.System);
-        return new TrayIcon(control, new AutoStart(data.Root, data.Root, _runKey), updater, null);
+        return new TrayIcon(control, new AutoStart(data.Root, data.Root, _runKey), updater, data, Clients(), null);
+    }
+
+    private static ToolStripItem ClientItem(TrayIcon icon, string name) =>
+        ((ToolStripMenuItem)icon.Menu.Items["clientMenu"]!).DropDownItems[name]!;
+
+    private static void Click(ToolStripItem item)
+    {
+        item.PerformClick();
+        WaitFor(() => item.Enabled);
     }
 
     private static void WaitFor(Func<bool> condition)

@@ -88,11 +88,10 @@ static async Task<int> RunAsync(string[] args)
             WriteError("invalid_usage", $"Unknown AI client: {args[1]}. Use one of: {string.Join(", ", ClientRegistration.ClientNames)}.");
             return InvalidUsage;
         case "configure":
-            data.Create();
-            Write(Clients().Configure(args[1], data.LoadOptions().Port, data.LoadToken()));
+            Write(ClientRegistration.ForCurrentUser().Configure(args[1], data));
             return Success;
         case "unconfigure":
-            Write(Clients().Unconfigure(args[1]));
+            Write(ClientRegistration.ForCurrentUser().Unconfigure(args[1]));
             return Success;
         case "start":
             return await StartAsync(control, data).ConfigureAwait(false);
@@ -115,12 +114,6 @@ static async Task<int> RunAsync(string[] args)
             return InvalidUsage;
     }
 }
-
-static ClientRegistration Clients() => new(
-    new UserEnvironment(),
-    Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
-    Environment.GetEnvironmentVariable("CLAUDE_CONFIG_DIR"),
-    Environment.GetEnvironmentVariable("CODEX_HOME"));
 
 static async Task<int> StartAsync(ServerControl control, DataDirectory data)
 {

@@ -85,6 +85,8 @@
 | `pineshell configure <AI>` | AIクライアントの設定にPineShellを登録し、接続用トークンをユーザー環境変数 `PINESHELL_TOKEN` に保存します。登録済みの場合は、PineShellの項目だけを現在のポートに合わせます。 |
 | `pineshell unconfigure <AI>` | 登録を解除します。どのAIクライアントにも登録がなくなると、`PINESHELL_TOKEN` も削除します。 |
 
+トレイの右クリックメニューの「AIに登録（MCPサーバ）」でも、同じ登録と解除ができます。
+
 `<AI>` は `claude` か `codex` です。変更する設定ファイルは次のとおりです。ほかの項目は変更しません。
 
 | AI | 設定ファイル |

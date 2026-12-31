@@ -17,6 +17,9 @@ partial class TrayIcon
     private ToolStripMenuItem stopItem;
     private ToolStripMenuItem pauseItem;
     private ToolStripMenuItem resumeItem;
+    private ToolStripMenuItem clientMenu;
+    private ToolStripMenuItem claudeItem;
+    private ToolStripMenuItem codexItem;
     private ToolStripMenuItem autoStartItem;
     private ToolStripMenuItem updateItem;
     private ToolStripMenuItem autoUpdateItem;
@@ -48,7 +51,7 @@ partial class TrayIcon
         nameof(openItem), nameof(openSeparator), nameof(serverMenu), nameof(statusItem),
         nameof(statusSeparator), nameof(checkItem), nameof(startItem), nameof(stopItem),
         nameof(pauseItem), nameof(resumeItem), nameof(autoStartItem), nameof(updateItem),
-        nameof(autoUpdateItem), nameof(exitSeparator),
+        nameof(autoUpdateItem), nameof(exitSeparator), nameof(clientMenu), nameof(claudeItem), nameof(codexItem),
         nameof(exitItem))]
     private void InitializeComponent()
     {
@@ -67,6 +70,9 @@ partial class TrayIcon
         stopItem = new ToolStripMenuItem();
         pauseItem = new ToolStripMenuItem();
         resumeItem = new ToolStripMenuItem();
+        clientMenu = new ToolStripMenuItem();
+        claudeItem = new ToolStripMenuItem();
+        codexItem = new ToolStripMenuItem();
         autoStartItem = new ToolStripMenuItem();
         updateItem = new ToolStripMenuItem();
         autoUpdateItem = new ToolStripMenuItem();
@@ -76,7 +82,7 @@ partial class TrayIcon
         //
         // trayMenu
         //
-        trayMenu.Items.AddRange(new ToolStripItem[] { openItem, openSeparator, serverMenu, autoStartItem, autoUpdateItem, updateItem, exitSeparator, exitItem });
+        trayMenu.Items.AddRange(new ToolStripItem[] { openItem, openSeparator, serverMenu, clientMenu, autoStartItem, autoUpdateItem, updateItem, exitSeparator, exitItem });
         trayMenu.Name = "trayMenu";
         trayMenu.Opening += OnMenuOpening;
         //
@@ -127,6 +133,26 @@ partial class TrayIcon
         resumeItem.Name = "resumeItem";
         resumeItem.Text = "再開(&R)";
         resumeItem.Click += OnResume;
+        //
+        // clientMenu
+        //
+        clientMenu.DropDownItems.AddRange(new ToolStripItem[] { claudeItem, codexItem });
+        clientMenu.Name = "clientMenu";
+        clientMenu.Text = "AIに登録（MCPサーバ）(&I)";
+        //
+        // claudeItem
+        //
+        claudeItem.Name = "claudeItem";
+        claudeItem.Tag = "claude";
+        claudeItem.Text = "Claude Code";
+        claudeItem.Click += OnClient;
+        //
+        // codexItem
+        //
+        codexItem.Name = "codexItem";
+        codexItem.Tag = "codex";
+        codexItem.Text = "Codex（ChatGPT）";
+        codexItem.Click += OnClient;
         //
         // autoStartItem
         //

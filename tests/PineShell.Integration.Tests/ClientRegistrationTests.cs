@@ -198,6 +198,22 @@ public sealed class ClientRegistrationTests : IDisposable
         _environment.Values.Should().BeEmpty();
     }
 
+    [Theory]
+    [InlineData("claude", ClaudeText, "{")]
+    [InlineData("codex", CodexText, "[")]
+    public void IsConfigured_ForEachState_ReflectsSettings(string client, string text, string invalid)
+    {
+        _registration.IsConfigured(client).Should().BeFalse();
+        var path = Prepare(client, text);
+        _registration.IsConfigured(client).Should().BeFalse();
+
+        _registration.Configure(client, 45490, Token);
+        _registration.IsConfigured(client).Should().BeTrue();
+
+        File.WriteAllText(path, invalid);
+        _registration.Invoking(target => target.IsConfigured(client)).Should().Throw<ClientConfigException>();
+    }
+
     [Fact]
     public void Configure_WithCustomFolders_UsesThem()
     {
@@ -235,7 +251,7 @@ public sealed class ClientRegistrationTests : IDisposable
         return path;
     }
 
-    private sealed class FakeEnvironment : IUserEnvironment
+    internal sealed class FakeEnvironment : IUserEnvironment
     {
         public Dictionary<string, string> Values { get; } = [];
 

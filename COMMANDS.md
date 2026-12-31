@@ -85,6 +85,8 @@ A stopped server returns only `state` and `registered`. `start` returns the same
 | `pineshell configure <AI>` | Adds PineShell to the settings of the AI client and stores the access token in the user environment variable `PINESHELL_TOKEN`. When PineShell is already there, updates only its own items to the current port. |
 | `pineshell unconfigure <AI>` | Removes PineShell. Also deletes `PINESHELL_TOKEN` when no AI client uses PineShell any more. |
 
+You can also add and remove PineShell with **AIに登録（MCPサーバ）** in the menu of the tray icon.
+
 `<AI>` is `claude` or `codex`. These settings files are changed. Other items stay as they are.
 
 | AI | Settings file |

@@ -38,4 +38,18 @@
   <data name="UpdateConfirm" xml:space="preserve"><value>新しい版 {0} があります（現在の版は {1}）。更新すると、PineShellを終了して入れ替え、起動し直します。開いているセッションと実行中のコマンドは終了します。更新しますか？</value></data>
   <data name="UpdateCompleted" xml:space="preserve"><value>PineShellを {0} に更新しました。</value></data>
   <data name="UpdateFailed" xml:space="preserve"><value>PineShellを {0} に更新できませんでした。詳細はデータフォルダーのlogsにあるupdate.logを確認してください。</value></data>
+  <data name="ClientConfiguring" xml:space="preserve"><value>AIに登録しています...</value></data>
+  <data name="ClientUnconfiguring" xml:space="preserve"><value>AIへの登録を解除しています...</value></data>
+  <data name="ClientConfigured" xml:space="preserve"><value>{0} に登録しました。{0} を再起動すると使えます。</value></data>
+  <data name="ClientUnconfigured" xml:space="preserve"><value>{0} への登録を解除しました。{0} を再起動すると反映します。</value></data>
+  <data name="ClientUnchanged" xml:space="preserve"><value>{0} の設定は最新のため、変更していません。</value></data>
+  <data name="ClientConfiguredAlready" xml:space="preserve"><value>{0} には登録済みです</value></data>
+  <data name="ClientConfigureAgain" xml:space="preserve"><value>登録し直す</value></data>
+  <data name="ClientConfigureAgainNote" xml:space="preserve"><value>ポートやトークンを変更した場合に選びます。</value></data>
+  <data name="ClientUnconfigure" xml:space="preserve"><value>登録を解除する</value></data>
+  <data name="ClientUnconfigureNote" xml:space="preserve"><value>このAIからPineShellを使えなくなります。</value></data>
+  <data name="Error_client_not_found" xml:space="preserve"><value>{0} の設定フォルダーがありません。{0} を一度起動してから、やり直してください。</value></data>
+  <data name="Error_invalid_client_config" xml:space="preserve"><value>{0} の設定ファイルを読めません。内容を直してから、やり直してください。</value></data>
+  <data name="Error_unsupported_client_config" xml:space="preserve"><value>{0} の設定は、PineShellが編集できない書き方です。設定ファイルを手作業で編集してください。</value></data>
+  <data name="Error_client_config_busy" xml:space="preserve"><value>ほかのプログラムが {0} の設定を書き換え続けています。{0} を終了してから、やり直してください。</value></data>
 </root>

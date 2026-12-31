@@ -94,6 +94,7 @@ In the viewer, select a session and choose **ログ参照** to open its log. The
 
 - Double-click the icon to open the session list.
 - Right-click it to start, stop, pause or resume the server, or to switch automatic start on or off.
+- Choose **AIに登録（MCPサーバ）** (add to an AI client) in the menu to add PineShell to Claude Code or Codex. A check mark shows the clients that already have it. Choose one of those to add it again or remove it.
 - **終了** in the menu exits only this app. The server keeps running.
 
 ### Prompt for AI Agents

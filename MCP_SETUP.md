@@ -29,7 +29,9 @@ The result contains `"state": "running"`. Run `pineshell register` to start it a
 
 ## Register Clients
 
-Run the command for each AI client that you use.
+Right-click the tray icon and choose your AI client under **AIに登録（MCPサーバ）** (add to an AI client). After the notification, restart the AI client.
+
+You can also use the command line. Run the command for each AI client that you use.
 
 ```powershell
 pineshell configure claude

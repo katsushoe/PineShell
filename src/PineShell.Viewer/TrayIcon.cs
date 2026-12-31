@@ -1,9 +1,23 @@
 ﻿using System.ComponentModel;
 using Microsoft.Extensions.Logging;
+using PineShell.Infrastructure.Clients;
 using PineShell.Infrastructure.Hosting;
 using PineShell.Infrastructure.Updates;
 
 namespace PineShell.Viewer;
+
+/// <summary>登録済みのAIクライアントに行う操作です。</summary>
+public enum ClientAction
+{
+    /// <summary>何もしません。</summary>
+    None,
+
+    /// <summary>現在の設定で登録し直します。</summary>
+    Configure,
+
+    /// <summary>登録を解除します。</summary>
+    Unconfigure,
+}
 
 /// <summary>サーバの状態を示し、操作するトレイアイコンです。</summary>
 public sealed partial class TrayIcon : Component
@@ -13,17 +27,21 @@ public sealed partial class TrayIcon : Component
     private readonly ServerControl _control;
     private readonly AutoStart _autoStart;
     private readonly AutoUpdater _updater;
+    private readonly DataDirectory _data;
+    private readonly ClientRegistration _clients;
     private readonly ILogger? _logger;
     private readonly Dictionary<ServerStateKind, Icon> _icons;
     private bool _operating;
     private bool _refreshing;
 
     /// <summary>操作の対象を指定して作成します。</summary>
-    public TrayIcon(ServerControl control, AutoStart autoStart, AutoUpdater updater, ILogger? logger)
+    public TrayIcon(ServerControl control, AutoStart autoStart, AutoUpdater updater, DataDirectory data, ClientRegistration clients, ILogger? logger)
     {
         _control = control;
         _autoStart = autoStart;
         _updater = updater;
+        _data = data;
+        _clients = clients;
         _logger = logger;
         _icons = Enum.GetValues<ServerStateKind>().ToDictionary(kind => kind, kind => TrayImages.Create(kind, SystemInformation.SmallIconSize));
         InitializeComponent();
@@ -36,6 +54,10 @@ public sealed partial class TrayIcon : Component
 
     /// <summary>終了の操作です。</summary>
     public event EventHandler? ExitRequested;
+
+    /// <summary>登録済みのAIクライアントを選んだときに、行う操作を尋ねます。引数はAIクライアントの表示名です。</summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public Func<string, ClientAction> AskClientAction { get; set; } = ShowClientDialog;
 
     /// <summary>最後に取得したサーバの状態です。</summary>
     public ServerState State { get; private set; } = new(ServerStateKind.Unknown);
@@ -149,6 +171,11 @@ public sealed partial class TrayIcon : Component
     private void OnMenuOpening(object? sender, CancelEventArgs e)
     {
         autoStartItem.Checked = _autoStart.IsRegistered;
+        foreach (var item in new[] { claudeItem, codexItem })
+        {
+            item.Checked = IsConfigured(ClientName(item));
+        }
+
         try
         {
             autoUpdateItem.Checked = _updater.IsSupported && _updater.IsEnabled;
@@ -157,6 +184,74 @@ public sealed partial class TrayIcon : Component
         {
             autoUpdateItem.Checked = false;
             _logger?.LogWarning(exception, "The settings could not be read");
+        }
+    }
+
+    private static string ClientName(ToolStripItem item) => (string)item.Tag!;
+
+    private static ClientAction ShowClientDialog(string label)
+    {
+        var configure = new TaskDialogCommandLinkButton(Strings.Get("ClientConfigureAgain"), Strings.Get("ClientConfigureAgainNote"));
+        var unconfigure = new TaskDialogCommandLinkButton(Strings.Get("ClientUnconfigure"), Strings.Get("ClientUnconfigureNote"));
+        var selected = TaskDialog.ShowDialog(new TaskDialogPage
+        {
+            Caption = "PineShell",
+            Heading = Strings.Format("ClientConfiguredAlready", label),
+            Buttons = { configure, unconfigure, TaskDialogButton.Cancel },
+            DefaultButton = TaskDialogButton.Cancel,
+            AllowCancel = true,
+        });
+        return selected == configure ? ClientAction.Configure : selected == unconfigure ? ClientAction.Unconfigure : ClientAction.None;
+    }
+
+    private bool IsConfigured(string client)
+    {
+        try
+        {
+            return _clients.IsConfigured(client);
+        }
+        catch (Exception exception) when (exception is IOException or ClientConfigException or UnauthorizedAccessException)
+        {
+            // 未登録として扱い、登録を選んだときに理由を知らせます。
+            _logger?.LogWarning(exception, "The settings of {Client} could not be read", client);
+            return false;
+        }
+    }
+
+    private async void OnClient(object? sender, EventArgs e)
+    {
+        var item = (ToolStripMenuItem)sender!;
+        var client = ClientName(item);
+        var label = item.Text!;
+        var action = IsConfigured(client) ? AskClientAction(label) : ClientAction.Configure;
+        if (action == ClientAction.None)
+        {
+            return;
+        }
+
+        var configure = action == ClientAction.Configure;
+        await RunAsync(configure ? "ClientConfiguring" : "ClientUnconfiguring", async () =>
+        {
+            try
+            {
+                // 環境変数の変更はほかのアプリにも通知され、時間がかかることがあります。
+                var result = await Task.Run(() => configure ? _clients.Configure(client, _data) : _clients.Unconfigure(client));
+                var message = !result.Changed ? "ClientUnchanged" : configure ? "ClientConfigured" : "ClientUnconfigured";
+                ShowClientResult(Strings.Format(message, label), ToolTipIcon.Info);
+            }
+            catch (ClientConfigException exception)
+            {
+                _logger?.LogError(exception, "The settings of {Client} could not be changed", client);
+                ShowClientResult(Strings.Format($"Error_{exception.Code}", label), ToolTipIcon.Error);
+            }
+        });
+    }
+
+    private void ShowClientResult(string text, ToolTipIcon icon)
+    {
+        if (!_disposed)
+        {
+            notifyIcon.ShowBalloonTip(BalloonMilliseconds, "PineShell", text, icon);
         }
     }
 
@@ -230,7 +325,7 @@ public sealed partial class TrayIcon : Component
 
         _operating = true;
         ShowText(Strings.Get(progress));
-        foreach (var item in new[] { checkItem, startItem, stopItem, pauseItem, resumeItem, updateItem })
+        foreach (var item in new[] { checkItem, startItem, stopItem, pauseItem, resumeItem, updateItem, claudeItem, codexItem })
         {
             item.Enabled = false;
         }
@@ -247,6 +342,7 @@ public sealed partial class TrayIcon : Component
         var state = await ReadStateAsync();
         _operating = false;
         updateItem.Enabled = _updater.IsSupported;
+        claudeItem.Enabled = codexItem.Enabled = true;
         if (!_disposed)
         {
             Apply(state);

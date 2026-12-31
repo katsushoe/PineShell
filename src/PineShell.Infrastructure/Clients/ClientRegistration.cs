@@ -1,4 +1,6 @@
-﻿namespace PineShell.Infrastructure.Clients;
+﻿using PineShell.Infrastructure.Hosting;
+
+namespace PineShell.Infrastructure.Clients;
 
 /// <summary>登録または解除の結果です。</summary>
 /// <param name="Client">AIクライアントの名前です。</param>
@@ -42,6 +44,23 @@ public sealed class ClientRegistration
     /// <summary>対応するAIクライアントの名前です。</summary>
     public static IReadOnlyList<string> ClientNames { get; } = ["claude", "codex"];
 
+    /// <summary>サインイン中の利用者の設定を対象にして作成します。</summary>
+    public static ClientRegistration ForCurrentUser() => new(
+        new UserEnvironment(),
+        Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
+        Environment.GetEnvironmentVariable("CLAUDE_CONFIG_DIR"),
+        Environment.GetEnvironmentVariable("CODEX_HOME"));
+
+    /// <summary>登録されているかを返します。設定を読めない場合は <see cref="ClientConfigException"/> が発生します。</summary>
+    public bool IsConfigured(string name) => IsConfigured(Find(name));
+
+    /// <summary>データフォルダーのポートとトークンで登録します。どちらもない場合は作成します。</summary>
+    public ClientRegistrationResult Configure(string name, DataDirectory data)
+    {
+        data.Create();
+        return Configure(name, data.LoadOptions().Port, data.LoadToken());
+    }
+
     /// <summary>登録します。登録済みの場合は、PineShellの項目だけを最新の値にします。</summary>
     public ClientRegistrationResult Configure(string name, int port, string token)
     {
@@ -75,7 +94,7 @@ public sealed class ClientRegistration
     {
         var client = Find(name);
         var changed = File.Exists(client.ConfigPath) && ClientSettingsFile.Update(client.ConfigPath, client.Unconfigure);
-        if (_environment.Get(TokenVariable) is not null && !_clients.Any(IsConfigured))
+        if (_environment.Get(TokenVariable) is not null && !_clients.Any(MayBeConfigured))
         {
             _environment.Set(TokenVariable, null);
             changed = true;
@@ -84,11 +103,13 @@ public sealed class ClientRegistration
         return Result(client, configured: false, changed);
     }
 
-    private static bool IsConfigured(Client client)
+    private static bool IsConfigured(Client client) => client.Contains(ClientSettingsFile.Read(client.ConfigPath));
+
+    private static bool MayBeConfigured(Client client)
     {
         try
         {
-            return client.Contains(ClientSettingsFile.Read(client.ConfigPath));
+            return IsConfigured(client);
         }
         catch (ClientConfigException)
         {

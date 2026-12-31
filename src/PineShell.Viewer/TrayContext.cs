@@ -1,4 +1,5 @@
 ﻿using Microsoft.Extensions.Logging;
+using PineShell.Infrastructure.Clients;
 using PineShell.Infrastructure.Hosting;
 using PineShell.Infrastructure.Logs;
 using PineShell.Infrastructure.Updates;
@@ -27,7 +28,8 @@ internal sealed class TrayContext : ApplicationContext
         var version = typeof(ReleaseSource).Assembly.GetName().Version ?? new Version(0, 0, 0, 0);
         _updater = new AutoUpdater(
             data, control, new ReleaseSource(data, version), new UpdateInstaller(data, AppContext.BaseDirectory), TimeProvider.System);
-        _icon = new TrayIcon(control, new AutoStart(AppContext.BaseDirectory, data.Root), _updater, logger);
+        _icon = new TrayIcon(
+            control, new AutoStart(AppContext.BaseDirectory, data.Root), _updater, data, ClientRegistration.ForCurrentUser(), logger);
         _icon.OpenRequested += (_, _) => OpenSessions();
         _icon.ExitRequested += (_, _) => ExitThread();
         var context = SynchronizationContext.Current ?? throw new InvalidOperationException("The user interface thread is not ready.");

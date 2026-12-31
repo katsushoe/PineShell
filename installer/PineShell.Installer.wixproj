@@ -1,0 +1,18 @@
+﻿<Project Sdk="WixToolset.Sdk/5.0.2">
+  <PropertyGroup>
+    <OutputType>Package</OutputType>
+    <InstallerPlatform>x64</InstallerPlatform>
+    <Cultures>ja-JP</Cultures>
+    <OutputName>PineShell-$(Version)-win-x64</OutputName>
+    <DefineConstants>ProductVersion=$(Version);Payload=$(Payload)</DefineConstants>
+    <!-- ICE38、ICE64、ICE91: 利用者ごとのインストールで、ファイルをまとめて登録するために出ます。
+         ICE61: 4番目の数字だけが違う版への更新を認めるために出ます。
+         ICE40: すべてのファイルを入れ直すREINSTALLMODEの指定で出ます。
+         ICE60: 同梱する外部のファイルに、言語の情報がないために出ます。 -->
+    <SuppressIces>ICE38;ICE40;ICE60;ICE61;ICE64;ICE91</SuppressIces>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="WixToolset.UI.wixext" Version="5.0.2" />
+    <PackageReference Include="WixToolset.Util.wixext" Version="5.0.2" />
+  </ItemGroup>
+</Project>

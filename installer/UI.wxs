@@ -1,0 +1,51 @@
+﻿<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Fragment>
+    <!-- 使用許諾への同意は求めないため、その画面を含むWixUIの一式は使いません。 -->
+    <UI Id="PineShellUI">
+      <TextStyle Id="WixUI_Font_Normal" FaceName="Yu Gothic UI" Size="9" />
+      <TextStyle Id="WixUI_Font_Bigger" FaceName="Yu Gothic UI" Size="12" />
+      <TextStyle Id="WixUI_Font_Title" FaceName="Yu Gothic UI" Size="9" Bold="yes" />
+      <Property Id="DefaultUIFont" Value="WixUI_Font_Normal" />
+      <DialogRef Id="ErrorDlg" />
+      <DialogRef Id="FatalError" />
+      <DialogRef Id="FilesInUse" />
+      <DialogRef Id="MsiRMFilesInUse" />
+      <DialogRef Id="PrepareDlg" />
+      <DialogRef Id="ProgressDlg" />
+      <DialogRef Id="ResumeDlg" />
+      <DialogRef Id="UserExit" />
+      <DialogRef Id="MaintenanceWelcomeDlg" />
+      <Publish Dialog="ExitDialog" Control="Finish" Event="EndDialog" Value="Return" Order="999" />
+      <Publish Dialog="MaintenanceWelcomeDlg" Control="Next" Event="NewDialog" Value="MaintenanceTypeDlg" />
+      <Publish Dialog="MaintenanceTypeDlg" Control="RepairButton" Event="NewDialog" Value="VerifyReadyDlg" />
+      <Publish Dialog="MaintenanceTypeDlg" Control="RemoveButton" Event="NewDialog" Value="VerifyReadyDlg" />
+      <Publish Dialog="MaintenanceTypeDlg" Control="Back" Event="NewDialog" Value="MaintenanceWelcomeDlg" />
+      <Publish Dialog="VerifyReadyDlg" Control="Back" Event="NewDialog" Value="MaintenanceTypeDlg" />
+
+      <Dialog Id="OptionsDlg" Width="370" Height="230" Title="PineShell セットアップ">
+        <Control Id="Title" Type="Text" X="20" Y="15" Width="330" Height="15" Text="{\WixUI_Font_Title}PineShell [ProductVersion] をインストールします" />
+        <Control Id="FolderLabel" Type="Text" X="20" Y="42" Width="330" Height="12" Text="インストール先:" />
+        <Control Id="Folder" Type="PathEdit" X="20" Y="56" Width="330" Height="18" Property="INSTALLFOLDER"
+                 DisableCondition="WIX_UPGRADE_DETECTED" />
+        <Control Id="Startup" Type="CheckBox" X="20" Y="86" Width="330" Height="15" Property="PINESHELL_STARTUP" CheckBoxValue="1"
+                 Text="サインイン時に自動で起動する" HideCondition="WIX_UPGRADE_DETECTED" />
+        <Control Id="Sessions" Type="Text" X="20" Y="112" Width="330" Height="25"
+                 Text="PineShellが起動している場合は、いったん終了します。開いているセッションと、実行中のコマンドも終了します。" />
+        <Control Id="Data" Type="Text" X="20" Y="142" Width="330" Height="25"
+                 Text="設定とログは [LocalAppDataFolder]PineShell に保存し、更新や削除をしても残します。" />
+        <Control Id="Install" Type="PushButton" X="205" Y="195" Width="80" Height="20" Default="yes" Text="インストール">
+          <Publish Property="PINESHELL_STARTUP" Value="0" Condition="NOT PINESHELL_STARTUP" />
+          <Publish Event="SetTargetPath" Value="INSTALLFOLDER" />
+          <Publish Event="EndDialog" Value="Return" />
+        </Control>
+        <Control Id="Cancel" Type="PushButton" X="290" Y="195" Width="60" Height="20" Cancel="yes" Text="キャンセル">
+          <Publish Event="EndDialog" Value="Exit" />
+        </Control>
+      </Dialog>
+      <InstallUISequence>
+        <Show Dialog="OptionsDlg" Before="ProgressDlg" Condition="NOT Installed" />
+      </InstallUISequence>
+    </UI>
+    <UIRef Id="WixUI_Common" />
+  </Fragment>
+</Wix>

@@ -1,0 +1,41 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="StateIdle" xml:space="preserve"><value>待機中</value></data>
+  <data name="StateRunning" xml:space="preserve"><value>実行中</value></data>
+  <data name="StateClosed" xml:space="preserve"><value>終了</value></data>
+  <data name="CommandTimedOut" xml:space="preserve"><value>タイムアウトで中止しました</value></data>
+  <data name="CommandCancelled" xml:space="preserve"><value>中止しました</value></data>
+  <data name="CommandWorkerLost" xml:space="preserve"><value>実行環境が予期せず終了しました</value></data>
+  <data name="CommandRunning" xml:space="preserve"><value>実行中</value></data>
+  <data name="Detail" xml:space="preserve"><value>[{0:yyyy-MM-dd HH:mm:ss}  終了コード {1}  {2:0.00}秒]</value></data>
+  <data name="DetailNoExitCode" xml:space="preserve"><value>[{0:yyyy-MM-dd HH:mm:ss}  終了コードなし  {1:0.00}秒]</value></data>
+  <data name="LinesOmitted" xml:space="preserve"><value>[このコマンドの出力は長いため、先頭の{0:N0}行だけを表示しています]</value></data>
+  <data name="NoLog" xml:space="preserve"><value>操作の記録はまだありません。</value></data>
+  <data name="SessionCount" xml:space="preserve"><value>セッション {0} 件</value></data>
+  <data name="ReadFailed" xml:space="preserve"><value>ログを読み込めませんでした: {0}</value></data>
+  <data name="LogTitle" xml:space="preserve"><value>{0} - {1}</value></data>
+  <data name="SearchNotFound" xml:space="preserve"><value>見つかりませんでした</value></data>
+  <data name="OlderHidden" xml:space="preserve"><value>以前のコマンド {0:N0} 件を省略しています</value></data>
+  <data name="UnexpectedError" xml:space="preserve"><value>予期しない問題が発生しました。PineShellのサーバと実行中の処理には影響しません。詳細は次のフォルダーのログを確認してください: {0}</value></data>
+  <data name="ServerStatus" xml:space="preserve"><value>状態: {0}</value></data>
+  <data name="ServerRunning" xml:space="preserve"><value>稼働中（セッション {0} 件）</value></data>
+  <data name="ServerPaused" xml:space="preserve"><value>一時停止中（セッション {0} 件）</value></data>
+  <data name="ServerStopped" xml:space="preserve"><value>停止中</value></data>
+  <data name="ServerUnknown" xml:space="preserve"><value>未確認</value></data>
+  <data name="ServerStarting" xml:space="preserve"><value>起動しています...</value></data>
+  <data name="ServerStopping" xml:space="preserve"><value>停止しています...</value></data>
+  <data name="ServerPausing" xml:space="preserve"><value>一時停止しています...</value></data>
+  <data name="ServerResuming" xml:space="preserve"><value>再開しています...</value></data>
+  <data name="ConfirmStop" xml:space="preserve"><value>開いているセッションが {0} 件あります。停止すると、実行中のコマンドもすべて終了します。停止しますか？</value></data>
+  <data name="OperationFailed" xml:space="preserve"><value>操作できませんでした。詳細はデータフォルダーのlogsにあるログを確認してください。</value></data>
+  <data name="UpdateChecking" xml:space="preserve"><value>更新を確認しています...</value></data>
+  <data name="UpdateDownloading" xml:space="preserve"><value>新しい版を取得しています...</value></data>
+  <data name="UpdateNone" xml:space="preserve"><value>新しい版は見つかりませんでした。現在の版は {0} です。</value></data>
+  <data name="UpdateConfirm" xml:space="preserve"><value>新しい版 {0} があります（現在の版は {1}）。更新すると、PineShellを終了して入れ替え、起動し直します。開いているセッションと実行中のコマンドは終了します。更新しますか？</value></data>
+  <data name="UpdateCompleted" xml:space="preserve"><value>PineShellを {0} に更新しました。</value></data>
+  <data name="UpdateFailed" xml:space="preserve"><value>PineShellを {0} に更新できませんでした。詳細はデータフォルダーのlogsにあるupdate.logを確認してください。</value></data>
+</root>

@@ -1,0 +1,117 @@
+﻿<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <!-- 利用者ごとのx64 MSIです。scripts/Build-Installer.ps1 から作ります。 -->
+  <Package Name="PineShell" Manufacturer="Akatsukisoft" Version="$(ProductVersion)" UpgradeCode="9246F5E4-024B-49C2-926D-65081399209F"
+           Scope="perUser" Language="1041" Codepage="65001">
+    <SummaryInformation Description="PineShell installer" Manufacturer="Akatsukisoft" Codepage="932" />
+    <!-- MSIは版の先頭3つの数字だけを比べます。4番目だけが違う版にも更新できるようにします。 -->
+    <MajorUpgrade AllowSameVersionUpgrades="yes" Schedule="afterInstallInitialize"
+                  DowngradeErrorMessage="新しい版のPineShellがインストールされています。" />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="medium" />
+    <!-- 旧版のほうがファイルの版が新しい場合も、すべてのファイルを入れ直します。 -->
+    <Property Id="REINSTALLMODE" Value="amus" />
+    <Icon Id="PineShellIcon" SourceFile="$(sys.SOURCEFILEDIR)..\src\PineShell.Viewer\PineShell.ico" />
+    <Property Id="ARPPRODUCTICON" Value="PineShellIcon" />
+    <Property Id="ARPNOMODIFY" Value="1" />
+
+    <!-- 更新、修復、削除では、インストール済みの場所を使います。 -->
+    <Property Id="PINESHELL_INSTALLED_DIR" Secure="yes">
+      <RegistrySearch Id="InstalledDirectory" Root="HKCU" Key="Software\Akatsukisoft\PineShell" Name="InstallDirectory" Type="raw" />
+    </Property>
+    <SetProperty Id="INSTALLFOLDER" Value="[PINESHELL_INSTALLED_DIR]" After="AppSearch" Sequence="both"
+                 Condition="PINESHELL_INSTALLED_DIR AND (Installed OR WIX_UPGRADE_DETECTED)" />
+    <!-- 初回だけ使います。1で自動起動を登録し、0で解除します。更新では今の登録を変えません。 -->
+    <Property Id="PINESHELL_STARTUP" Value="1" Secure="yes" />
+
+    <!-- 設定、トークン、ログは %LOCALAPPDATA%\PineShell にあり、MSIでは扱いません。 -->
+    <StandardDirectory Id="LocalAppDataFolder">
+      <Directory Id="ProgramsFolder" Name="Programs">
+        <Directory Id="INSTALLFOLDER" Name="PineShell">
+          <Directory Id="BinFolder" Name="bin" />
+          <Directory Id="LicensesFolder" Name="licenses" />
+        </Directory>
+      </Directory>
+    </StandardDirectory>
+
+    <ComponentGroup Id="ApplicationFiles" Directory="BinFolder">
+      <Files Include="$(Payload)\bin\**">
+        <Exclude Files="$(Payload)\bin\**\*.pdb" />
+        <Exclude Files="$(Payload)\bin\**\PineShell.*.xml" />
+      </Files>
+    </ComponentGroup>
+    <ComponentGroup Id="LicenseFiles" Directory="LicensesFolder">
+      <Files Include="$(Payload)\licenses\**" />
+    </ComponentGroup>
+    <ComponentGroup Id="Settings" Directory="INSTALLFOLDER">
+      <Component Id="FileList" Guid="D8E47C52-DB2F-4B7A-B5BB-6D3505240022">
+        <File Id="InstalledFiles" Source="$(Payload)\installed-files.txt" KeyPath="yes" />
+      </Component>
+      <Component Id="InstallLocation" Guid="BC37BFA3-7A00-4DEB-B476-9E7E6400D5A1">
+        <RegistryValue Root="HKCU" Key="Software\Akatsukisoft\PineShell" Name="InstallDirectory" Type="string" Value="[INSTALLFOLDER]" KeyPath="yes" />
+        <RemoveFolder Id="RemoveBinFolder" Directory="BinFolder" On="uninstall" />
+        <RemoveFolder Id="RemoveLicensesFolder" Directory="LicensesFolder" On="uninstall" />
+        <RemoveFolder Id="RemoveInstallFolder" Directory="INSTALLFOLDER" On="uninstall" />
+      </Component>
+      <Component Id="StartMenuShortcut" Guid="02E14C44-F60C-470A-A1A8-11176F5E6A70">
+        <RegistryValue Root="HKCU" Key="Software\Akatsukisoft\PineShell" Name="StartMenuShortcut" Type="integer" Value="1" KeyPath="yes" />
+        <Shortcut Id="StartMenuPineShell" Directory="ProgramMenuFolder" Name="PineShell" Target="[BinFolder]PineShell.Viewer.exe"
+                  WorkingDirectory="BinFolder" Icon="PineShellIcon" />
+      </Component>
+      <Component Id="UserPath" Guid="51AEA65D-AA3E-4F55-B7C5-DC8F598D571F">
+        <RegistryValue Root="HKCU" Key="Software\Akatsukisoft\PineShell" Name="PathEntry" Type="string" Value="[BinFolder]" KeyPath="yes" />
+        <Environment Id="UserPathEntry" Name="PATH" Value="[BinFolder]" Action="set" Part="last" System="no" />
+      </Component>
+    </ComponentGroup>
+    <StandardDirectory Id="ProgramMenuFolder" />
+
+    <Feature Id="ProductFeature" Title="PineShell" Level="1">
+      <ComponentGroupRef Id="ApplicationFiles" />
+      <ComponentGroupRef Id="LicenseFiles" />
+      <ComponentGroupRef Id="Settings" />
+    </Feature>
+
+    <!-- 更新、修復、削除の前に、インストール済みのサーバとトレイを終了させます。 -->
+    <SetProperty Action="SetStopInstalled" Id="WixQuietExecCmdLine" Value="&quot;[BinFolder]pineshell.exe&quot; shutdown" Before="StopInstalled" Sequence="execute"
+                 Condition="PINESHELL_INSTALLED_DIR AND (Installed OR WIX_UPGRADE_DETECTED)" />
+    <CustomAction Id="StopInstalled" BinaryRef="Wix4UtilCA_X64" DllEntry="WixQuietExec" Execute="immediate" Impersonate="yes" Return="ignore" />
+    <!-- 初回は、別の場所から起動しているPineShellを終了させてから、自動起動の登録先を切り替えます。 -->
+    <SetProperty Id="StopOther" Value="&quot;[BinFolder]pineshell.exe&quot; shutdown" Before="StopOther" Sequence="execute" />
+    <CustomAction Id="StopOther" BinaryRef="Wix4UtilCA_X64" DllEntry="WixQuietExec" Execute="deferred" Impersonate="yes" Return="ignore" />
+    <SetProperty Id="RegisterStartup" Value="&quot;[BinFolder]pineshell.exe&quot; register" Before="RegisterStartup" Sequence="execute" />
+    <CustomAction Id="RegisterStartup" BinaryRef="Wix4UtilCA_X64" DllEntry="WixQuietExec" Execute="deferred" Impersonate="yes" Return="check" />
+    <SetProperty Id="UnregisterStartup" Value="&quot;[BinFolder]pineshell.exe&quot; unregister" Before="UnregisterStartup" Sequence="execute" />
+    <CustomAction Id="UnregisterStartup" BinaryRef="Wix4UtilCA_X64" DllEntry="WixQuietExec" Execute="deferred" Impersonate="yes" Return="ignore" />
+    <!-- 本体のファイルを消す前に行います。 -->
+    <SetProperty Action="SetRemoveStartup" Id="WixQuietExecCmdLine" Value="&quot;[BinFolder]pineshell.exe&quot; unregister" Before="RemoveStartup" Sequence="execute" />
+    <CustomAction Id="RemoveStartup" BinaryRef="Wix4UtilCA_X64" DllEntry="WixQuietExec" Execute="immediate" Impersonate="yes" Return="ignore" />
+    <!-- 利用者ごとのMSIは、C:以外のドライブで古いファイルをConfig.Msiへ退避すると、1つごとにエラー1926を出し、
+         退避したファイルも残します。退避させないよう、一覧にある本体のファイルだけを先に消します。
+         この場合は、途中で失敗しても元に戻りません。既定の場所では退避が正しく動くため、行いません。 -->
+    <SetProperty Action="SetRemoveOwnFiles" Id="WixQuietExecCmdLine" Before="RemoveOwnFiles" Sequence="execute"
+                 Value="&quot;[System64Folder]cmd.exe&quot; /d /c &quot;for /f &quot;usebackq delims=&quot; %f in (&quot;[INSTALLFOLDER]installed-files.txt&quot;) do @del /f /q &quot;[INSTALLFOLDER]%f&quot;&quot;" />
+    <CustomAction Id="RemoveOwnFiles" BinaryRef="Wix4UtilCA_X64" DllEntry="WixQuietExec" Execute="immediate" Impersonate="yes" Return="ignore" />
+    <CustomAction Id="StartServer" Directory="BinFolder" ExeCommand="&quot;[BinFolder]PineShell.Server.exe&quot;"
+                  Execute="immediate" Impersonate="yes" Return="asyncNoWait" />
+    <CustomAction Id="StartViewer" Directory="BinFolder" ExeCommand="&quot;[BinFolder]PineShell.Viewer.exe&quot;"
+                  Execute="immediate" Impersonate="yes" Return="asyncNoWait" />
+    <InstallExecuteSequence>
+      <Custom Action="StopInstalled" Before="InstallValidate" Condition="PINESHELL_INSTALLED_DIR AND (Installed OR WIX_UPGRADE_DETECTED)" />
+      <!-- 修復では、元のMSIが見つからない場合に、ファイルを消す前に止めます。 -->
+      <ResolveSource After="CostInitialize" Condition="REINSTALL" />
+      <Custom Action="RemoveOwnFiles" After="InstallInitialize"
+              Condition="(REINSTALL OR REMOVE~=&quot;ALL&quot;) AND NOT INSTALLFOLDER ~&lt;&lt; LocalAppDataFolder" />
+      <Custom Action="RemoveStartup" Before="SetRemoveOwnFiles" Condition="REMOVE~=&quot;ALL&quot; AND NOT UPGRADINGPRODUCTCODE" />
+      <Custom Action="StopOther" After="InstallFiles" Condition="NOT Installed AND NOT WIX_UPGRADE_DETECTED" />
+      <Custom Action="RegisterStartup" After="StopOther"
+              Condition="NOT Installed AND NOT WIX_UPGRADE_DETECTED AND PINESHELL_STARTUP = &quot;1&quot;" />
+      <Custom Action="UnregisterStartup" After="RegisterStartup"
+              Condition="NOT Installed AND NOT WIX_UPGRADE_DETECTED AND NOT PINESHELL_STARTUP = &quot;1&quot;" />
+    </InstallExecuteSequence>
+    <!-- 画面のある側から起動し、トレイアイコンがデスクトップに出るようにします。/qn では起動しません。 -->
+    <InstallUISequence>
+      <Custom Action="StartServer" After="ExecuteAction" Condition="NOT REMOVE~=&quot;ALL&quot;" />
+      <Custom Action="StartViewer" After="StartServer" Condition="NOT REMOVE~=&quot;ALL&quot;" />
+    </InstallUISequence>
+
+    <UIRef Id="PineShellUI" />
+  </Package>
+</Wix>

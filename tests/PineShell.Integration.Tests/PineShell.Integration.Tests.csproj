@@ -1,0 +1,17 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <UseWindowsForms>true</UseWindowsForms>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="ModelContextProtocol.Core" Version="2.5.0" />
+    <ProjectReference Include="..\..\src\PineShell.Infrastructure\PineShell.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\PineShell.Viewer\PineShell.Viewer.csproj" />
+    <ProjectReference Include="..\..\src\PineShell.Server\PineShell.Server.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\..\src\PineShell.Cli\PineShell.Cli.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\..\src\PineShell.Worker\PineShell.Worker.csproj" ReferenceOutputAssembly="false" SkipGetTargetFrameworkProperties="true" />
+  </ItemGroup>
+  <ItemGroup>
+    <AssemblyMetadata Include="SourceRoot" Value="$(MSBuildThisFileDirectory)..\..\src" />
+    <AssemblyMetadata Include="Configuration" Value="$(Configuration)" />
+  </ItemGroup>
+</Project>

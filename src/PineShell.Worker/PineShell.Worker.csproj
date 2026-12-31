@@ -1,0 +1,7 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <!-- 実行時は、利用者のPowerShell 7に含まれるものを使います。配布物には含めません。 -->
+    <PackageReference Include="System.Management.Automation" Version="7.6.11" ExcludeAssets="runtime;native" PrivateAssets="all" />
+    <ProjectReference Include="..\PineShell.Core\PineShell.Core.csproj" />
+  </ItemGroup>
+</Project>

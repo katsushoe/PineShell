@@ -1,0 +1,10 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>pineshell</AssemblyName>
+    <RootNamespace>PineShell.Cli</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\PineShell.Infrastructure\PineShell.Infrastructure.csproj" />
+  </ItemGroup>
+</Project>

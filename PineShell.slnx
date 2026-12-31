@@ -1,0 +1,14 @@
+﻿<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/PineShell.Cli/PineShell.Cli.csproj" />
+    <Project Path="src/PineShell.Core/PineShell.Core.csproj" />
+    <Project Path="src/PineShell.Infrastructure/PineShell.Infrastructure.csproj" />
+    <Project Path="src/PineShell.Server/PineShell.Server.csproj" />
+    <Project Path="src/PineShell.Viewer/PineShell.Viewer.csproj" />
+    <Project Path="src/PineShell.Worker/PineShell.Worker.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/PineShell.Core.Tests/PineShell.Core.Tests.csproj" />
+    <Project Path="tests/PineShell.Integration.Tests/PineShell.Integration.Tests.csproj" />
+  </Folder>
+</Solution>
